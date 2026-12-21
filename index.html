@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="meta.title">COG-AI — Real Local AI Engine + Evolution Console</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='88'>🧠</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="bg-glow"></div>
+<div class="storage-warn" id="storageWarn" hidden role="alert">
+  <span data-i18n-html="warn.noStorage">⚠ <b>Memories cannot persist in this preview.</b> The embedded panel blocks browser storage, so closing or reloading this page wipes everything learned. <b>Fix:</b> open this same preview URL in a normal browser tab, or press 💾 to download a backup now.</span>
+  <button class="btn small" id="storageWarnBackup" type="button">💾 Backup now</button>
+  <button class="btn small ghost" id="storageWarnDismiss" type="button" aria-label="Dismiss">✕</button>
+</div>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div>
+      <h1>Cognition Engine <span class="ver" id="verTag">v1</span></h1>
+      <p data-i18n-html="header.tagline"><span class="chip-mini real">REAL</span> local AI engine (BM25 retrieval, live GitHub learning, optional LLM) &nbsp;·&nbsp; <span class="chip-mini sim">SIM</span> evolution gamification layer</p>
+    </div>
+  </div>
+  <div class="badges" id="badges"></div>
+  <div class="lang-toggle" id="langToggle" role="group" aria-label="Language / ভাষা"><button type="button" data-lang="en" class="on">EN</button><button type="button" data-lang="bn">বাং</button></div>
+</header>
+
+<main>
+
+  <div class="viewtabs" id="viewTabs" role="tablist" aria-label="View">
+    <button type="button" class="viewtab on" data-view="playground" role="tab" aria-selected="true" aria-controls="viewPlayground">🎮 <span data-i18n="tab.playground">Playground</span></button>
+    <button type="button" class="viewtab" data-view="settings" role="tab" aria-selected="false" aria-controls="viewSettings">⚙ <span data-i18n="tab.settings">Settings</span></button>
+  </div>
+  <div id="viewPlayground" role="tabpanel" aria-labelledby="viewTabs">
+  <div class="grid">
+    <div class="col">
+      <!-- CONSOLE / CHAT -->
+      <section class="card console-card">
+        <div class="card-head">
+          <h2 data-i18n="console.heading">AI Cognition Engine</h2>
+          <div class="tabs" role="tablist">
+            <button class="tab active" data-tab="term" role="tab" data-i18n="tab.term">▍Terminal</button>
+            <button class="tab" data-tab="chat" role="tab" data-i18n="tab.chat">💬 Chatbot</button>
+          </div>
+        </div>
+        <div class="pane" id="paneTerm">
+          <div class="terminal" id="terminal" aria-live="polite"></div>
+        </div>
+        <div class="pane hidden" id="paneChat">
+          <div class="chat" id="chat" aria-live="polite"></div>
+          <div class="chips" id="chips"></div>
+          <div class="gk-quiz hidden" id="gkQuiz">
+            <div class="gk-quiz-head"><span id="gkQuizProgress">Question 1 / 10</span><span id="gkQuizScore">Score: 0</span></div>
+            <div class="gk-quiz-q" id="gkQuizQuestion"></div>
+            <div class="gk-quiz-opts" id="gkQuizOptions"></div>
+            <div class="gk-quiz-result hidden" id="gkQuizResult"></div>
+            <button class="btn small ghost hidden" id="gkQuizAgain">↻ Quiz again</button>
+          </div>
+        </div>
+        <div class="pane hidden" id="paneMath">
+          <div class="math-wrap">
+            <div class="math-screen" id="mathScreen"><div class="math-hint">Real computation — arithmetic, algebra, calculus, matrices, number theory, statistics.<br><b>Rad</b>ians · <b>log</b> = base 10 · <b>ln</b> = natural · <b>ans</b> = last answer · assign with <b>x = 2</b></div></div>
+            <form class="math-inputrow" id="mathForm" autocomplete="off">
+              <span class="math-prompt">ƒ(x)</span>
+              <input id="mathInput" type="text" spellcheck="false" placeholder="e.g. 2+2·sin(pi/4) · diff x^3+2x · int sin(x) 0 pi · solve x^2-5x+6" data-i18n-ph="math.ph">
+              <button class="btn send" type="submit">=</button>
+            </form>
+            <div class="math-chips" id="mathChips"></div>
+            <div class="math-history" id="mathHistory"></div>
+          </div>
+        </div>
+        <div class="pane hidden" id="paneGK">
+          <div class="gk-wrap">
+            <div class="gk-top">
+              <div class="gk-deckstat" id="gkDeckStat">General-knowledge deck</div>
+              <div class="row">
+                <button class="btn small" id="gkRandomBtn">🎲 Random fact</button>
+                <button class="btn small" id="gkQuizBtn">🧠 Quiz me</button>
+              </div>
+            </div>
+            <div class="gk-fact hidden" id="gkFact">
+              <div class="gk-fact-title" id="gkFactTitle"></div>
+              <div class="gk-fact-body" id="gkFactBody"></div>
+            </div>
+            <div class="gk-quiz hidden" id="gkQuiz">
+              <div class="gk-quiz-head"><span id="gkQuizProgress">Question 1 / 10</span><span id="gkQuizScore">Score: 0</span></div>
+              <div class="gk-quiz-q" id="gkQuizQuestion"></div>
+              <div class="gk-quiz-opts" id="gkQuizOptions"></div>
+              <div class="gk-quiz-result hidden" id="gkQuizResult"></div>
+              <button class="btn small ghost hidden" id="gkQuizAgain">↻ Quiz again</button>
+            </div>
+            <label class="ef gk-searchrow"><span data-i18n="gk.search">Search the deck</span><input id="gkSearch" spellcheck="false" placeholder="capital of Japan · element · invention · Bangladesh…" data-i18n-ph="gk.searchPh"></label>
+            <div class="gk-results" id="gkResults"><div class="hint" data-i18n="gk.searchHint">121+ curated, verifiable entries across geography, science, history, arts, literature, math and Bangladesh. Type to search — click a result to read it.</div></div>
+          </div>
+        </div>
+        <form class="inputbar" id="form" autocomplete="off">
+          <span class="prompt" id="prompt">cog@engine:~$</span>
+          <input id="input" type="text" placeholder="Type a command… try  help" data-i18n-ph="input.placeholder" spellcheck="false" autofocus>
+          <button class="btn send" type="submit" data-i18n="input.send">Send ↵</button>
+        </form>
+      </section>
+
+      <!-- ACTIONS -->
+      <section class="card">
+        <div class="card-head"><h2><span data-i18n="actions.heading">Action Simulator</span> <span class="chip-mini sim" data-i18n="actions.chip">SIM</span></h2><span class="hint" data-i18n-html="actions.hint">buttons do real work (index rebuild, repo learning, diagnostics) <b>and</b> feed the simulation meter</span></div>
+        <div class="actions" id="actions"></div>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- STATUS -->
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="status.heading">System Status</h2><span class="live"><i></i><span data-i18n="status.live">LIVE</span></span></div>
+        <div class="metrics" id="metrics"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2 data-i18n="modules.heading">Active Modules</h2></div>
+        <ul class="modules" id="modules"></ul>
+      </section>
+      <section class="card" id="achieveCard">
+        <div class="card-head">
+          <h2><span data-i18n="achieve.heading">Achievements</span> <span class="chip-mini sim" data-i18n="actions.chip">SIM</span></h2>
+          <div class="head-actions"><span class="hint" id="achieveCount" data-i18n="achieve.hint">0 / 13</span></div>
+        </div>
+        <p class="muted" data-i18n-html="achieve.para">Real counters from your session drive these. Earned badges unlock perks: <b>Knowledge Momentum</b> (3 repos → Expand Knowledge +50% evolution) · <b>Auto-Repair Protocol</b> (1 heal-fix → Diagnostic self-repairs first) · <b>Neural Archive</b> (5 facts → <code>recall</code> shows relevance bars).</p>
+        <div class="achievements" id="achievements"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- EVOLUTION -->
+  <section class="card" id="evoCard">
+    <div class="card-head">
+      <h2><span data-i18n="evo.heading">Self-Evolution Tracker</span> <span class="chip-mini sim" data-i18n="actions.chip">SIM</span></h2>
+      <div class="head-actions"><span class="hint" id="evoRate"></span><button class="btn small ghost" id="resetSim"><span data-i18n="evo.reset">↺ Reset simulation</span></button></div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+    <div class="evo-detail">
+      <div>
+        <div class="evo-title"><span id="evoName"></span><b id="evoPct"></b></div>
+        <div class="bar big"><div class="fill" id="evoBar"></div></div>
+      </div>
+      <ul class="goals" id="goals"></ul>
+    </div>
+    <div class="banner hidden" id="agiBanner" data-i18n-html="evo.final">🏁 Final stage complete — <b>simulated</b> AGI milestone. (No real AGI was created; this is a progress bar.)</div>
+  </section>
+
+  </div>
+  <div id="viewSettings" role="tabpanel" class="view-hidden" aria-labelledby="viewTabs">
+  <!-- REAL ENGINE -->
+  <section class="card" id="realCard">
+    <div class="card-head">
+      <h2><span data-i18n="real.heading">⚡ Real Engine</span> <span class="chip-mini real">REAL</span></h2>
+      <div class="head-actions"><span class="hint" id="engineStatusLine" data-i18n="real.checking">checking…</span><button class="btn small" id="btnTestLLM"><span data-i18n="real.testBackend">Test backend</span></button></div>
+    </div>
+    <div class="engine-grid">
+      <div>
+        <div class="ef-label" data-i18n="real.backendLabel">Answer backend</div>
+        <div class="backends" id="backendPicker">
+          <label><input type="radio" name="backend" value="auto"> <span><span data-i18n="backend.auto">✨ Auto</span><small data-i18n="backend.autoSub">built-in AI → Ollama → LM Studio → GitHub → OpenAI → 🌸 Pollinations (keyless, third-party) → extractive</small></span></label>
+          <label><input type="radio" name="backend" value="builtin"> <span><span data-i18n="backend.builtin">💻 Chrome Built-in AI</span><small data-i18n="backend.builtinSub">on-device Gemini Nano · no key · no network</small></span></label>
+          <label><input type="radio" name="backend" value="ollama"> <span><span data-i18n="backend.ollama">🦙 Ollama</span><small data-i18n="backend.ollamaSub">any local model on localhost:11434</small></span></label>
+          <label><input type="radio" name="backend" value="openai"> <span><span data-i18n="backend.openai">🔑 OpenAI-compatible</span><small data-i18n="backend.openaiSub">OpenAI · Groq · OpenRouter · Cerebras · Gemini…</small></span></label>
+          <label><input type="radio" name="backend" value="lmstudio"> <span><span data-i18n="backend.lmstudio">🖥 LM Studio</span><small data-i18n="backend.lmstudioSub">local server :1234 · keyless OpenAI-compatible</small></span></label>
+          <label><input type="radio" name="backend" value="github"> <span><span data-i18n="backend.github">🐙 GitHub Models</span><small data-i18n="backend.githubSub">FREE with the GitHub token from the Skill Engine panel</small></span></label>
+          <label><input type="radio" name="backend" value="puter"> <span><span data-i18n="backend.puter">🪁 Puter.ai</span><small data-i18n="backend.puterSub">keyless · free · browser-based · third-party servers</small></span></label>
+          <label><input type="radio" name="backend" value="pollinations"> <span><span data-i18n="backend.pollinations">🌸 Pollinations.ai</span><small data-i18n="backend.pollinationsSub">keyless · free · prompts transit pollinations.ai</small></span></label>
+          <label><input type="radio" name="backend" value="gemini"> <span><span data-i18n="backend.gemini">💠 Google Gemini</span><small data-i18n="backend.geminiSub">your Google account · sign in under 🔐 Connected Accounts</small></span></label>
+          <label><input type="radio" name="backend" value="xai"> <span><span data-i18n="backend.xai">𝕏 Grok (xAI)</span><small data-i18n="backend.xaiSub">xAI API key · sign in under 🔐 Connected Accounts</small></span></label>
+          <label><input type="radio" name="backend" value="bazaarlink"> <span><span data-i18n="backend.bazaarlink">🛰️ BazaarLink</span><small data-i18n="backend.bazaarlinkSub">bazaarlink.ai/keys · one key → 200+ models (incl. free) · sign in under 🔐 Connected Accounts</small></span></label>
+          <label><input type="radio" name="backend" value="none"> <span><span data-i18n="backend.none">📖 Extractive only</span><small data-i18n="backend.noneSub">100% offline BM25 QA, zero LLM</small></span></label>
+        </div>
+      </div>
+      <div class="ef-cols">
+        <div class="ef-group" data-for="ollama">
+          <div class="ef-label" data-i18n="ollama.heading">Ollama</div>
+          <label class="ef"><span data-i18n="ollama.baseUrl">Base URL</span><input id="ollamaBase" spellcheck="false" placeholder="http://localhost:11434"></label>
+          <label class="ef"><span data-i18n="model.label">Model</span><input id="ollamaModel" spellcheck="false" placeholder="llama3.2"></label>
+        </div>
+        <div class="ef-group" data-for="openai">
+          <div class="ef-label" data-i18n="openai.heading">OpenAI-compatible — free tiers (no card)</div>
+          <label class="ef"><span data-i18n="openai.preset">Free preset</span><select id="freePreset">
+            <option value="" data-i18n="openai.presetPick">— pick a provider…</option>
+            <option value="groq" data-i18n="openai.presetGroq">Groq · gpt-oss-120b · 30 req/min, 1K/day</option>
+            <option value="openrouter" data-i18n="openai.presetOpenrouter">OpenRouter · llama-3.3-70b :free</option>
+            <option value="cerebras" data-i18n="openai.presetCerebras">Cerebras · gpt-oss-120b · 1M tokens/day</option>
+            <option value="aistudio" data-i18n="openai.presetAistudio">Google AI Studio · gemini-3.5-flash</option>
+            <option value="nim" data-i18n="openai.presetNim">NVIDIA NIM · llama-3.3-70b · free prototyping</option>
+            <option value="zai" data-i18n="openai.presetZai">Z.ai · glm-4.7-flash · permanently free</option>
+          </select></label>
+          <label class="ef"><span data-i18n="openai.baseUrl">Base URL</span><input id="openaiBase" spellcheck="false" placeholder="https://api.openai.com/v1"></label>
+          <label class="ef"><span data-i18n="openai.model">Model</span><input id="openaiModel" spellcheck="false" placeholder="gpt-4o-mini"></label>
+          <label class="ef"><span data-i18n="openai.key">API key</span><input id="openaiKey" type="password" spellcheck="false" placeholder="paste your free key… (browser only)" data-i18n-ph="openai.keyPh"></label>
+        </div>
+        <div class="ef-group" data-for="lmstudio">
+          <div class="ef-label"><span data-i18n="lmstudio.heading">LM Studio</span> <span class="hint" data-i18n="lmstudio.localHint">(local · keyless)</span></div>
+          <label class="ef"><span data-i18n="model.label">Model</span><input id="lmstudioModel" spellcheck="false" placeholder="local-model"></label>
+        </div>
+        <div class="ef-group" data-for="github">
+          <div class="ef-label"><span data-i18n="github.heading">GitHub Models</span> <span class="hint" data-i18n="github.tokenHint">(free · uses Skill Engine token)</span></div>
+          <label class="ef"><span data-i18n="model.label">Model</span><input id="githubModel" spellcheck="false" placeholder="openai/gpt-4o-mini"></label>
+        </div>
+        <div class="ef-group" data-for="gemini">
+          <div class="ef-label">Google Gemini <span class="hint" data-i18n="gemini.modelHint">(your Google account · gemini-3.5-flash)</span></div>
+          <label class="ef"><span data-i18n="model.label">Model</span><input id="geminiModel" spellcheck="false" placeholder="gemini-3.5-flash"></label>
+        </div>
+        <div class="ef-group" data-for="xai">
+          <div class="ef-label">xAI Grok <span class="hint" data-i18n="xai.modelHint">(OpenAI-compatible · api.x.ai)</span></div>
+          <label class="ef"><span data-i18n="model.label">Model</span><input id="xaiModel" spellcheck="false" placeholder="grok-4"></label>
+        </div>
+        <div class="ef-group" data-for="bazaarlink">
+          <div class="ef-label">BazaarLink <span class="hint" data-i18n="bazaarlink.modelHint">(OpenAI-compatible · api.bazaarlink.ai · :online suffix for live web answers)</span></div>
+          <label class="ef"><span data-i18n="model.label">Model</span><input id="blModel" spellcheck="false" list="blModels" placeholder="qwen/qwen3.7-flash:free"></label>
+          <datalist id="blModels">
+            <option value="qwen/qwen3.7-flash:free">Qwen3.7 Flash — FREE · 1M ctx</option>
+            <option value="auto:free">auto:free — zero-cost routing</option>
+            <option value="nvidia/nemotron-3.5-lightning-free:free">Nemotron 3.5 Lightning — FREE · 1M ctx</option>
+            <option value="deepseek/deepseek-v4-flash-0731free:free">DeepSeek V4 Flash 0731 — FREE · 1M ctx</option>
+            <option value="stealth/glyph-cluster:free">Glyph Cluster — FREE · 256K ctx</option>
+            <option value="deepseek-v4.1-flash">DeepSeek V4.1 Flash</option>
+            <option value="gemini-3.5-flash">Gemini 3.5 Flash</option>
+            <option value="claude-haiku-5.5">Claude Haiku 5.5 (ZDR)</option>
+            <option value="gpt-5.4-mini">GPT-5.4 Mini</option>
+          </datalist>
+        </div>
+        <div class="ef-group" data-for="supabase">
+          <div class="ef-label"><span data-i18n="supabase.heading">Supabase memory sync</span> <span class="hint" data-i18n="supabase.optional">(optional)</span></div>
+          <label class="ef"><span data-i18n="supabase.projectUrl">Project URL</span><input id="sbUrl" spellcheck="false" placeholder="https://xxxx.supabase.co"></label>
+          <label class="ef"><span data-i18n="supabase.anonKey">anon public key</span><input id="sbKey" type="password" spellcheck="false" placeholder="eyJhbGciOi… (stored only in this browser)" data-i18n-ph="supabase.keyPh"></label>
+          <div class="row">
+            <button class="btn small" id="sbSyncNow"><span data-i18n="supabase.syncNow">⇅ Sync corpus now</span></button>
+            <span class="hint" id="sbStatus" data-i18n="supabase.notConnected">not connected</span>
+          </div>
+          <details class="sql"><summary data-i18n="supabase.sqlSummary">One-time table setup SQL</summary><pre id="sbSql">create table if not exists public.cog_memory (
+  id text primary key,
+  kind text not null,
+  title text not null,
+  source text,
+  body text not null,
+  created_at timestamptz default now()
+);
+alter table public.cog_memory enable row level security;
+create policy "cog_memory anon read"   on public.cog_memory for select to anon using (true);
+create policy "cog_memory anon insert" on public.cog_memory for insert to anon with check (true);
+create policy "cog_memory anon update" on public.cog_memory for update to anon using (true) with check (true);
+create policy "cog_memory anon delete" on public.cog_memory for delete to anon using (true);</pre></details>
+        </div>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:10px" data-i18n-html="real.footnote"><span class="hint">Puter.ai &amp; Pollinations need no key but send your prompts to third-party servers (Pollinations is Auto’s last resort; Puter is opt-in). Presets fill only base URL + model — keys come from the providers' free signups. </span>Every chat/terminal message now goes through a <b>real pipeline</b>: tokenize → BM25 retrieve from your corpus → (optional) LLM answers grounded in that context with citations, otherwise extractive QA with citations. GitHub &amp; Codeberg learning fetch <b>real</b> repo metadata + READMEs and index them. No backend, no fake replies.</p>
+  </section>
+
+  <!-- SKILL ENGINE -->
+  <section class="card" id="skillCard">
+    <div class="card-head">
+      <h2><span data-i18n="skill.heading">🧬 Skill Engine — Learn from GitHub &amp; Codeberg</span> <span class="chip-mini real">REAL</span></h2>
+      <div class="head-actions"><span class="hint" data-i18n="skill.tag">implements your GitHub search links live</span></div>
+    </div>
+    <p class="muted" data-i18n-html="skill.para">Enter a topic → <b>Skill Merge</b> runs: ★ starred-repo search · ⑂ most-forked search · ingests top READMEs · ingests real source files (true <code>/search/code</code> with a token, else key files auto-picked from repo file trees) · Wikipedia summary → then <b>fuses everything into your local corpus</b> with a synthesized, traceable Skill document. “Merged with mine” = your questions are answered from the combined knowledge (optionally synced to Supabase).</p>
+    <div class="skill-row">
+      <label class="ef skill-topic"><span data-i18n="skill.topic">Topic</span><input id="skillTopic" value="LLM" spellcheck="false" placeholder="e.g. LLM, RAG, transformer, diffusion…" data-i18n-ph="skill.topicPh"></label>
+      <label class="ef skill-token"><span><span data-i18n="skill.ghtoken">GitHub token</span> <i data-i18n="skill.optional">(optional)</i></span><input id="ghToken" type="password" spellcheck="false" placeholder="ghp_… → enables real code search" data-i18n-ph="skill.tokenPh"></label>
+      <div class="gh-remember">
+        <label class="switch-inline"><input type="checkbox" id="ghRemember"><span data-i18n="gh.remember">Remember token on this machine</span></label>
+        <div class="hint gh-remember-warn" id="ghRememberWarn" data-i18n-html="gh.rememberWarn" hidden>⚠ Stored <b>unencrypted</b> on this machine at <code>/home/user/.cog-gh.json</code> (server file). Only for a private machine — anyone with this workspace can read it. Never included in corpus backups or exports. Untick to delete it.</div>
+      </div>
+      <div class="gh-connect" id="ghConnectBox">
+        <img class="gh-avatar hidden" id="ghAvatar" alt="" referrerpolicy="no-referrer">
+        <div class="gh-connect-txt">
+          <div class="gh-status" id="ghTokenStatus" data-i18n="gh.notConnected">not connected — anonymous (60 req/h)</div>
+          <div class="gh-actions">
+            <button class="btn small" id="ghConnectBtn"><span data-i18n="gh.connect">🔗 Connect GitHub account</span></button>
+            <button class="btn small ghost" id="ghValidateBtn"><span data-i18n="gh.validate">✓ Validate</span></button>
+            <button class="btn small ghost" id="ghDisconnectBtn" hidden><span data-i18n="gh.disconnect">Disconnect</span></button>
+          </div>
+        </div>
+      </div>
+      <details class="sql gh-howto"><summary data-i18n="gh.howtoSummary">How to connect (30 seconds, no backend needed)</summary>
+        <ol class="gh-steps" data-i18n-html="gh.steps"><li>Click <b>Connect GitHub account</b> — GitHub opens with the token form prefilled (classic token, scope <code>public_repo</code>).</li><li>Scroll to the bottom → <b>Generate token</b> → copy it (it is shown only once).</li><li>Paste it above → <b>✓ Validate</b> — the app checks it live against <code>api.github.com/user</code>.</li><li>Done: 5,000 req/h, real code search, GitHub Models and discussions unlocked. The token stays only in this browser.</li></ol>
+      </details>
+      <div class="cb-block">
+        <div class="ef-label cb-label"><span data-i18n="cb.heading">Codeberg (Forgejo)</span> <span class="chip-mini real">REAL</span> <span class="hint" data-i18n="cb.optional">anonymous works — token optional</span></div>
+        <div class="skill-row cb-row">
+          <label class="ef skill-token"><span><span data-i18n="cb.token">Codeberg token</span> <i data-i18n="skill.optional">(optional)</i></span><input id="cbToken" type="password" spellcheck="false" placeholder="codeberg.org → Settings → Applications → read:repository" data-i18n-ph="cb.tokenPh"></label>
+          <div class="gh-remember">
+            <div class="hint" data-i18n-html="cb.tokenNote">Anonymous read works for public repos — a token only lifts throttling. Stored only in this browser (no machine copy).</div>
+          </div>
+          <div class="gh-connect" id="cbConnectBox">
+            <div class="gh-connect-txt">
+              <div class="gh-status" id="cbTokenStatus" data-i18n="cb.anon">anonymous — public repos read-only (search may be throttled)</div>
+              <div class="gh-actions">
+                <button class="btn small ghost" id="cbValidateBtn"><span data-i18n="gh.validate">✓ Validate</span></button>
+                <button class="btn small ghost" id="cbDisconnectBtn" hidden><span data-i18n="gh.disconnect">Disconnect</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="row cb-learn-row">
+            <label class="ef skill-token" style="flex:1;margin:0"><input id="cbRepo" spellcheck="false" placeholder="owner/repo — e.g. forgejo/forgejo" data-i18n-ph="cb.repoPh"></label>
+            <button class="btn small" id="cbLearnBtn"><span data-i18n="cb.learnBtn">🎓 Learn from Codeberg</span></button>
+          </div>
+          <div class="hint" data-i18n-html="cb.note">Honest limits: Codeberg’s API has <b>no code search</b> (that stays GitHub-only) and anonymous repo search may return <b>429 throttled</b> under load. Repo metadata + README learning works. Failures say so — nothing faked.</div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <button class="btn" id="skillMergeNow"><span data-i18n="skill.run">🧬 Run Skill Merge</span></button>
+      <button class="btn small ghost" id="skillListStars"><span data-i18n="skill.stars">★ Top starred</span></button>
+      <button class="btn small ghost" id="skillListForks"><span data-i18n="skill.forks">⑂ Most forked</span></button>
+      <button class="btn small ghost" id="skillLearnCode"><span data-i18n="skill.codeOnly">⌨ Learn code only</span></button>
+    </div>
+    <div class="skill-report" id="skillReport"></div>
+    <details class="sql"><summary data-i18n="skill.mapSummary">How this maps to your GitHub search links</summary><pre><span data-i18n="skillmap.starred">starred repos</span> : https://github.com/search?q=LLM&amp;type=repositories&amp;s=stars&amp;o=desc
+<span data-i18n="skillmap.forked">forked repos</span>  : https://github.com/search?q=LLM&amp;type=repositories&amp;s=forks&amp;o=desc
+<span data-i18n="skillmap.all">all repos</span>     : https://github.com/search?q=LLM&amp;type=repositories
+<span data-i18n="skillmap.code">code search</span>   : https://github.com/search?q=LLM&amp;type=code  →  API requires a token</pre></details>
+  </section>
+
+  <!-- MODE CONTROL PANEL -->
+  <section class="card" id="modesCard">
+    <div class="card-head">
+      <h2 data-i18n="modes.heading">Mode Control Panel</h2>
+      <div class="head-actions">
+        <button class="btn small" id="enableAll"><span data-i18n="modes.enableAll">⚡ Enable all modes</span></button>
+        <button class="btn small ghost" id="disableAll"><span data-i18n="modes.disableAll">Disable all</span></button>
+      </div>
+    </div>
+    <div class="modes" id="modes"></div>
+  </section>
+
+  <div class="grid two">
+    <!-- LEARNER -->
+    <section class="card lockable" id="learnerCard" data-needs="agi">
+      <div class="lock-overlay" data-i18n-html="learner.overlay">🔒 Enable <b>AGI mode</b> to unlock the autonomous learner</div>
+      <div class="card-head">
+        <h2 data-i18n="learner.heading">Autonomous GitHub Learner</h2>
+        <div class="head-actions">
+          <label class="switch-inline"><input type="checkbox" id="autoLearn"><span data-i18n="learner.auto">Autonomous</span></label>
+        </div>
+      </div>
+      <p class="muted" data-i18n-html="learner.para">Fetches <b>real</b> repo metadata + READMEs from the GitHub API, mines concepts from the text, and indexes them into the BM25 corpus that actually answers your questions. Runs while this page is open. Needs network; without it, nothing is faked — it just fails and tells you.</p>
+      <div class="row">
+        <button class="btn small" id="learnNow"><span data-i18n="learner.learnNow">⬇ Learn one repo</span></button>
+        <label class="switch-inline"><input type="checkbox" id="liveFetch"><span data-i18n="learner.live">Try live GitHub API</span></label>
+        <button class="btn small ghost" id="exportMem"><span data-i18n="learner.export">Export JSON</span></button>
+        <button class="btn small ghost" id="backupNow"><span data-i18n="learner.backup">💾 Backup</span></button>
+        <button class="btn small ghost" id="restoreBackup"><span data-i18n="learner.restore">♻ Restore</span></button>
+        <button class="btn small ghost" id="restoreFileBtn"><span data-i18n="learner.restoreFile">📂 Restore file…</span></button>
+        <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+        <button class="btn small ghost" id="clearMem"><span data-i18n="learner.clear">Clear memory</span></button>
+      </div>
+      <div class="hint" id="backupHint" style="margin:-4px 0 10px"></div>
+        <div class="stats"><div><b id="memCount">0</b><span data-i18n="learner.reposStored">repos stored</span></div><div><b id="conceptCount">0</b><span data-i18n="learner.concepts">concepts</span></div><div><b id="readCount">0</b><span data-i18n="learner.reads">total reads</span></div></div>
+      <ul class="memlist" id="memList"></ul>
+    </section>
+
+    <!-- INSPECTOR -->
+    <section class="card lockable" id="inspectCard" data-needs="dev">
+      <div class="lock-overlay" data-i18n-html="inspector.overlay">🔒 Enable <b>Developer mode</b> to inspect behavior code</div>
+      <div class="card-head">
+        <h2 data-i18n="inspector.heading">Behavior Code Inspector</h2>
+        <div class="head-actions">
+          <button class="btn small" id="btnSelfMod"><span data-i18n="inspector.selfMod">🧬 Self-modify</span></button>
+          <button class="btn small ghost" id="btnRollback"><span data-i18n="inspector.rollback">⏪ Rollback</span></button>
+        </div>
+      </div>
+      <p class="muted" data-i18n="inspector.para">The chatbot really reads these settings on every reply. Self-modification mutates them (with versioned snapshots) and rollback restores the previous version.</p>
+      <pre class="code" id="codeView"></pre>
+      <ul class="history" id="history"></ul>
+    </section>
+  </div>
+  <!-- GITHUB INTEL -->
+  <section class="card" id="intelCard">
+    <div class="card-head">
+      <h2><span data-i18n="intel.heading">🛰 GitHub Intel — 12 search pipelines</span> <span class="chip-mini real">REAL</span></h2>
+      <div class="head-actions"><span class="hint" id="intelSummary" data-i18n="intel.summary">0/12 sources · 0 stored</span></div>
+    </div>
+    <p class="muted" data-i18n-html="intel.para">Your 12 links as live API pipelines — each stores into the corpus that answers your questions. <b>repositories</b> (4 sources) ingest top READMEs · <b>issues</b> (1) indexes solved problems &amp; failure modes · <b>code</b> (2) reads source (token unlocks true code search) · <b>discussions</b> (2, token + GraphQL) · <b>topics</b> (2, keyless) &amp; <b>Wikipedia</b> (1, keyless). All 12 are real — nothing is invented.</p>
+    <div class="intel-grid" id="intelSources"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn" id="intelSweepNow" data-i18n="intel.sweepNow">🛰 Run full sweep — all 12 sources</button>
+      <span class="hint" data-i18n="intel.sweepHint">sequential · respects rate limits · synthesizes a Skill doc at the end</span>
+    </div>
+    <div class="skill-report" id="intelReport"></div>
+    <details class="sql"><summary data-i18n="intel.mapSummary">Source → endpoint mapping (verified)</summary><pre><span data-i18n="intelmap.repos">repositories (x4)</span> → GET /search/repositories  · 200 unauthenticated
+<span data-i18n="intelmap.issues">issues (x1)</span>       → GET /search/issues         · 200 unauthenticated
+<span data-i18n="intelmap.code">code (x2)</span>         → GET /search/code           · 401 without token
+<span data-i18n="intelmap.discussions">discussions (x2)</span>  → POST /graphql search type=DISCUSSION · token
+<span data-i18n="intelmap.topics">topics (x2)</span>       → GET /search/topics          · 200 keyless
+<span data-i18n="intelmap.wikipedia">wikipedia (x1)</span>    → GET en.wikipedia.org/w/api.php · CORS-open</pre></details>
+  </section>
+
+  <!-- CONNECTED ACCOUNTS -->
+  <section class="card" id="accountsCard">
+    <div class="card-head">
+      <h2><span data-i18n="accounts.heading">🔐 Connected Accounts</span> <span class="chip-mini real">REAL</span></h2>
+      <div class="head-actions">
+        <span class="hint" id="accountsSummary">0 connected</span>
+        <button class="btn small" id="signInToggle" aria-expanded="false" aria-controls="accountMenu"><span data-i18n="accounts.signIn">🔐 Sign in</span> <span class="chev">▾</span></button>
+      </div>
+    </div>
+    <p class="muted" data-i18n="accounts.para">One menu, your accounts, your models. Everything runs from this browser — tokens are stored only here, and every sign-in/out is written to the records below.</p>
+    <div class="account-menu" id="accountMenu" role="region" aria-label="Connected accounts">
+
+      <div class="acct-row" id="acctGoogle">
+        <div class="acct-logo google">G</div>
+        <div class="acct-main">
+          <div class="acct-top"><b><span data-i18n="acct.google.title">Google — Gemini</span></b><span class="acct-badge none" id="googleBadge">Not connected</span></div>
+          <p data-i18n="acct.google.desc">Sign in with your Google account → <b>gemini-3.5-flash</b> answers using your own Google Cloud quota (browser → generativelanguage.googleapis.com). No key pasted, 1-hour token.</p>
+          <div class="acct-controls">
+            <input id="googleClientId" class="acct-input" spellcheck="false" autocomplete="off" placeholder="OAuth Client ID (public) — …apps.googleusercontent.com" data-i18n-ph="acct.google.clientIdPh">
+            <button class="btn small" id="googleConnectBtn"><span data-i18n="acct.google.connect">Sign in with Google</span></button>
+            <button class="btn small ghost" id="googleUseBtn" hidden><span data-i18n="acct.useBackend">Use as Answer Backend</span></button>
+            <button class="btn small ghost" id="googleDisconnectBtn" hidden><span data-i18n="acct.disconnect">Disconnect</span></button>
+          </div>
+          <details class="sql"><summary data-i18n="acct.google.howto">One-time Google setup (free, ~2 min)</summary><ol class="acct-steps" data-i18n-html="acct.google.steps"><li>Open <b>Google Cloud Console → APIs &amp; Services → Library</b> and enable <b>Generative Language API</b>.</li><li><b>Credentials → Create Credentials → OAuth client ID</b> → type <b>Web application</b> → add <code>http://localhost:8200</code> as an authorized JavaScript origin.</li><li>Copy the <b>Client ID</b> (safe to share — it is public) → paste above → <b>Sign in with Google</b>.</li><li>Pick <b>Use as Answer Backend</b>, or type <code>llm gemini</code> in the console.</li></ol></details>
+        </div>
+      </div>
+
+      <div class="acct-row" id="acctXai">
+        <div class="acct-logo x">𝕏</div>
+        <div class="acct-main">
+          <div class="acct-top"><b><span data-i18n="acct.xai.title">X / Twitter — Grok (xAI)</span></b><span class="acct-badge none" id="xaiBadge">Not connected</span></div>
+          <p data-i18n="acct.xai.desc">Honest TLDR: an X login cannot call Grok — xAI bills separately from X Premium. Paste an <b>xAI API key</b> (console.x.ai) → <b>Grok</b> answers via api.x.ai, stored only in your browser.</p>
+          <div class="acct-controls">
+            <input id="xaiKey" class="acct-input" type="password" spellcheck="false" autocomplete="off" placeholder="xai-… (console.x.ai)" data-i18n-ph="acct.xai.keyPh">
+            <button class="btn small" id="xaiConnectBtn"><span data-i18n="acct.xai.connect">Validate &amp; connect</span></button>
+            <button class="btn small ghost" id="xaiUseBtn" hidden><span data-i18n="acct.useBackend">Use as Answer Backend</span></button>
+            <button class="btn small ghost" id="xaiDisconnectBtn" hidden><span data-i18n="acct.disconnect">Disconnect</span></button>
+          </div>
+          <details class="sql"><summary data-i18n="acct.xai.howto">Get a Grok key (2 minutes)</summary><ol class="acct-steps" data-i18n-html="acct.xai.steps"><li>Go to <b>console.x.ai</b> → sign in with any account (X works for sign-in) → <b>API Keys → Create key</b>.</li><li>Paste the key above → <b>Validate &amp; connect</b> — we ping <code>api.x.ai/v1/models</code>.</li><li>Type <code>llm xai</code> or hit <b>Use as Answer Backend</b>.</li></ol></details>
+        </div>
+      </div>
+
+      <div class="acct-row" id="acctBazaarlink">
+        <div class="acct-logo bazaar">BL</div>
+        <div class="acct-main">
+          <div class="acct-top"><b><span data-i18n="acct.bazaarlink.title">BazaarLink — one key, 200+ models</span></b><span class="acct-badge none" id="blBadge">Not connected</span></div>
+          <p data-i18n="acct.bazaarlink.desc"><b>OpenAI-compatible gateway</b> from Taiwan: one <b>sk-bl-…</b> key → GPT · Claude · Gemini · DeepSeek · Grok · Qwen … with TWD billing &amp; e-invoice (no overseas card). Free models included — CORS-open, callable straight from this browser. Also powers the <b>live-web answer fallback</b> (~1 credit per corpus miss).</p>
+          <div class="acct-controls">
+            <input id="blKey" class="acct-input" type="password" spellcheck="false" autocomplete="off" placeholder="sk-bl-… (bazaarlink.ai/keys)" data-i18n-ph="acct.bazaarlink.keyPh">
+            <button class="btn small" id="blConnectBtn"><span data-i18n="acct.bazaarlink.connect">Validate &amp; connect</span></button>
+            <button class="btn small ghost" id="blUseBtn" hidden><span data-i18n="acct.useBackend">Use as Answer Backend</span></button>
+            <button class="btn small ghost" id="blDisconnectBtn" hidden><span data-i18n="acct.disconnect">Disconnect</span></button>
+          </div>
+          <details class="sql"><summary data-i18n="acct.bazaarlink.howto">Get a BazaarLink key (2 minutes)</summary><ol class="acct-steps" data-i18n-html="acct.bazaarlink.steps"><li>Go to <b>bazaarlink.ai</b> → sign up (email; Taiwan billing, TWD top-up, e-invoice available — no overseas credit card needed).</li><li><b>Keys → Create API key</b> → copy the <b>sk-bl-…</b> key. Free models exist (e.g. <code>qwen/qwen3.7-flash:free</code>), so you can start at $0.</li><li>Paste above → <b>Validate &amp; connect</b> — we ping <code>api.bazaarlink.ai/v1/chat/completions</code> with a 1-token request on a free model.</li><li>Pick a model in the Real Engine panel (datalist has the free IDs; full catalog at <code>/en/models</code>) → <b>Use as Answer Backend</b>, or type <code>llm bazaarlink</code>. Tip: add <code>:online</code> to a model ID for live-web answers.</li><li>Automatic: when your corpus has <b>no match</b> for a question, I search the live web through this key (<code>/v1/search</code>) and <b>merge the results into your corpus</b> — the answer cites them, and future asks reuse them. ~1 credit per miss.</li></ol></details>
+        </div>
+      </div>
+
+      <div class="acct-row" id="acctFacebook">
+        <div class="acct-logo fb">f</div>
+        <div class="acct-main">
+          <div class="acct-top"><b><span data-i18n="acct.fb.title">Facebook — Meta AI</span></b><span class="acct-badge off" data-i18n="acct.unavailable">Unavailable</span></div>
+          <p data-i18n="acct.fb.desc"><b>Meta exposes no public Meta AI API.</b> Facebook Login would only return your profile — Meta AI chat is not callable by third parties, with any token, today. The moment Meta ships a public API, this row lights up.</p>
+          <a class="btn small ghost" href="https://developers.facebook.com" target="_blank" rel="noopener">developers.facebook.com ↗</a>
+        </div>
+      </div>
+
+      <div class="acct-row" id="acctArena">
+        <div class="acct-logo arena">⚔️</div>
+        <div class="acct-main">
+          <div class="acct-top"><b><span data-i18n="acct.arena.title">Arena.ai — LMArena models</span></b><span class="acct-badge off" data-i18n="acct.unavailable">Unavailable</span></div>
+          <p data-i18n="acct.arena.desc"><b>Arena.ai has no public API or third-party login.</b> Its leaderboard models are served inside arena.ai only (that is also why it is free). There is no honest endpoint to wire here — visit it, but don’t expect a token.</p>
+          <a class="btn small ghost" href="https://arena.ai" target="_blank" rel="noopener">arena.ai ↗</a>
+        </div>
+      </div>
+
+    </div>
+    <div class="records">
+      <div class="records-head"><h3 data-i18n="acct.records.heading">Recent activity</h3><button class="btn small ghost" id="clearAccountLog" data-i18n="acct.records.clear">Clear records</button></div>
+      <ul class="activity" id="accountActivity"><li class="empty" data-i18n="acct.records.empty">No sign-in activity yet.</li></ul>
+    </div>
+  </section>
+
+  </div>
+</main>
+
+<footer data-i18n="footer.text">REAL: retrieval QA over a local corpus, live GitHub learning, live weather, optional real LLMs (on-device / Ollama / your key). SIMULATION: evolution tracker, "autonomous self-tuning" and self-update theatre. Nothing here is AGI — self-modification tweaks a JSON behavior config, not neural weights.</footer>
+<div class="toasts" id="toasts"></div>
+<script src="knowledge.js"></script>
+<script src="engine.js"></script>
+<script src="math_engine.js"></script>
+<script src="lang.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

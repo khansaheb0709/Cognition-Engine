@@ -1,0 +1,15 @@
+Hugging Face Hub cache — /home/user/.cache/huggingface
+Preserved: 2026-11-23
+
+Models cached (weights in hub/blobs/ as SHA-named shared blobs):
+- Qwen/Qwen2.5-1.5B  ~3 GB FP16  — README example from corpus; too big for this sandbox's 1.9 GB RAM (kept for reference)
+- Qwen/Qwen2.5-0.5B  ~1 GB FP16  — ran the cake-prompt pipeline successfully
+- gpt2                ~500 MB     — pipeline test model (124M)
+
+Blob store breakdown (shared across models):
+- hub/blobs/8b/  ~2.9 GB   (Qwen2.5-1.5B safetensors)
+- hub/blobs/ae/  ~943 MB
+- hub/blobs/63/  ~523 MB
+
+Note: Qwen2.5-0.5B and gpt2 weights share the same blob store as Qwen2.5-1.5B.
+To restore after a sandbox disk reset: re-download via transformers (automatic on load).
